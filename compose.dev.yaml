@@ -1,0 +1,20 @@
+services:
+  web:
+    image: basufka-web:dev
+    user: "1000:1000"
+    build:
+      args:
+        REQUIREMENTS_FILE: requirements-dev.txt
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - ./src:/app:Z
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.development
+
+  db:
+    ports:
+      - "127.0.0.1:5432:5432"
