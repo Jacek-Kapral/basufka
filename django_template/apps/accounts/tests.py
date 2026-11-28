@@ -6,7 +6,6 @@ User = get_user_model()
 
 
 class UserModelTests(TestCase):
-
     def test_create_user(self):
         user = User.objects.create_user(
             username="testuser",
@@ -21,7 +20,6 @@ class UserModelTests(TestCase):
 
 
 class UserAuthenticationTests(TestCase):
-
     def setUp(self):
         self.user = User.objects.create_user(
             username="testuser",

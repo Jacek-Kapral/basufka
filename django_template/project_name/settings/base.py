@@ -14,9 +14,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
 
 if not SECRET_KEY:
-    raise ImproperlyConfigured(
-        "DJANGO_SECRET_KEY environment variable is not set."
-    )
+    raise ImproperlyConfigured("DJANGO_SECRET_KEY environment variable is not set.")
 
 DEBUG = os.environ.get("DJANGO_DEBUG", "False").lower() in (
     "true",
@@ -46,7 +44,6 @@ CSRF_TRUSTED_ORIGINS = [
 # Application definition
 
 INSTALLED_APPS = [
-
     # Django built-in applications
     "django.contrib.admin",
     "django.contrib.auth",
@@ -54,7 +51,6 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-
     # Project applications
     "apps.accounts.apps.AccountsConfig",
     "apps.profiles.apps.ProfilesConfig",

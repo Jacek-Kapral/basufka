@@ -27,18 +27,16 @@ SECURE_SSL_REDIRECT = True
 
 # Enable HSTS only after HTTPS is confirmed to work correctly.
 
-SECURE_HSTS_SECONDS = int(
-    os.environ.get("DJANGO_SECURE_HSTS_SECONDS", "0")
-)
+SECURE_HSTS_SECONDS = int(os.environ.get("DJANGO_SECURE_HSTS_SECONDS", "0"))
 
-SECURE_HSTS_INCLUDE_SUBDOMAINS = (
-    os.environ.get("DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS", "False").lower()
-    in ("true", "1", "yes")
-)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = os.environ.get(
+    "DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS", "False"
+).lower() in ("true", "1", "yes")
 
-SECURE_HSTS_PRELOAD = (
-    os.environ.get("DJANGO_SECURE_HSTS_PRELOAD", "False").lower()
-    in ("true", "1", "yes")
+SECURE_HSTS_PRELOAD = os.environ.get("DJANGO_SECURE_HSTS_PRELOAD", "False").lower() in (
+    "true",
+    "1",
+    "yes",
 )
 
 

@@ -91,3 +91,6 @@ jobs:
 
       - name: Run Ruff
         run: ruff check django_template/
+
+      - name: Check formatting
+        run: ruff format --check django_template/
