@@ -1,0 +1,5 @@
+[lint]
+per-file-ignores = {
+    "django_template/project_name/settings/development.py" = ["F403"],
+    "django_template/project_name/settings/production.py" = ["F403", "F405"],
+}
