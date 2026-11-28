@@ -3,6 +3,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        REQUIREMENTS_FILE: requirements-dev.txt
     container_name: basufka-web
     command: python manage.py runserver 0.0.0.0:8000
     volumes:
