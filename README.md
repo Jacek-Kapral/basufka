@@ -28,6 +28,57 @@ The project uses separate configuration files for development and production env
 - `Dockerfile` — application image definition
 - `src/` — Django application source code
 
+
+## Development Setup
+
+### Requirements
+
+- Docker Engine
+- Docker Compose
+- Git
+
+### Configuration
+
+Clone the repository:
+
+```bash
+git clone https://github.com/Jacek-Kapral/basufka-v0.01.git
+cd basufka-v0.01
+```
+
+Create a local environment file:
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env` and set your own Django secret key and PostgreSQL password.
+
+### Running the application
+
+Build and start the development environment:
+
+```bash
+sudo docker compose -f compose.yaml -f compose.dev.yaml up --build -d
+```
+
+Run database migrations:
+
+```bash
+sudo docker compose -f compose.yaml -f compose.dev.yaml exec web python manage.py migrate
+```
+
+The development server should now be available at:
+
+http://localhost:8000/
+
+### Stopping the application
+
+```bash
+sudo docker compose -f compose.yaml -f compose.dev.yaml down
+```
+
+
 ## Development Status
 
 The initial infrastructure is in place:
