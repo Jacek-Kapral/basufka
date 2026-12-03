@@ -78,6 +78,38 @@ http://localhost:8000/
 sudo docker compose -f compose.yaml -f compose.dev.yaml down
 ```
 
+## Health Checks
+
+The application provides two health check endpoints:
+
+- `/health/live/` — checks whether the Django application is responding. Returns HTTP `200 OK` when the application is alive.
+- `/health/ready/` — checks whether the application dependencies are available:
+  - PostgreSQL database connection
+  - Redis cache
+
+The readiness endpoint returns:
+
+- HTTP `200 OK` when all dependencies are available.
+- HTTP `503 Service Unavailable` when at least one dependency is unavailable.
+
+Docker Compose uses the liveness endpoint for the web container health check. This keeps application availability checks independent of database and cache availability.
+
+### Running tests
+
+Run the Django test suite:
+
+```bash
+sudo docker compose -f compose.yaml -f compose.dev.yaml exec web python manage.py test
+```
+
+The test suite includes checks for:
+
+- Application liveness
+- Successful readiness checks
+- Database connection failure
+- Cache availability failure
+
+Dependency failures are simulated using Python mocks, so tests do not require stopping PostgreSQL or Redis.
 
 ## Development Status
 
