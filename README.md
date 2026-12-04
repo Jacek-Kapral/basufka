@@ -42,8 +42,8 @@ The project uses separate configuration files for development and production env
 Clone the repository:
 
 ```bash
-git clone https://github.com/Jacek-Kapral/basufka-v0.01.git
-cd basufka-v0.01
+git clone https://github.com/Jacek-Kapral/basufka.git
+cd basufka
 ```
 
 Create a local environment file:
