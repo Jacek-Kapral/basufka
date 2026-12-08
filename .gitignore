@@ -17,6 +17,7 @@ staticfiles/
 .env
 .env.*
 !.env.example
+.SECRETS
 
 # IDE
 .idea/

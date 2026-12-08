@@ -1,4 +1,3 @@
-
 # Basufka
 
 > Another attempt at reincarnation of Polish bassplayer's portal.
@@ -28,7 +27,6 @@ The project uses separate configuration files for development and production env
 - `Dockerfile` — application image definition
 - `src/` — Django application source code
 
-
 ## Development Setup
 
 ### Requirements
@@ -36,36 +34,97 @@ The project uses separate configuration files for development and production env
 - Docker Engine
 - Docker Compose
 - Git
+- Python 3
 
-### Configuration
-
-Clone the repository:
+### Clone the repository
 
 ```bash
 git clone https://github.com/Jacek-Kapral/basufka.git
 cd basufka
 ```
 
-Create a local environment file:
+### Configuration
+
+Create the local development environment file:
 
 ```bash
 cp .env.example .env
 ```
 
-Edit `.env` and set your own Django secret key and PostgreSQL password.
+The `.env` file contains non-sensitive configuration, such as database connection settings and allowed hosts.
+
+Secrets are stored separately in a local `.SECRETS` file. This file is excluded from version control and should never be committed.
+
+Generate the development and production secrets:
+
+```bash
+(
+    umask 077
+
+    python3 - <<'PY'
+from pathlib import Path
+import secrets
+
+path = Path(".SECRETS")
+
+if path.exists():
+    raise SystemExit(".SECRETS already exists. Refusing to overwrite it.")
+
+entries = {
+    "DEV_DJANGO_SECRET_KEY": secrets.token_urlsafe(64),
+    "DEV_POSTGRES_PASSWORD": secrets.token_urlsafe(64),
+    "PROD_DJANGO_SECRET_KEY": secrets.token_urlsafe(64),
+    "PROD_POSTGRES_PASSWORD": secrets.token_urlsafe(64),
+}
+
+path.write_text(
+    "".join(f"{key}={value}\n" for key, value in entries.items()),
+    encoding="utf-8",
+)
+path.chmod(0o600)
+
+print("Created .SECRETS with restricted file permissions.")
+PY
+)
+```
+
+The generated values are written directly to `.SECRETS` and are not printed to the terminal.
+
+The file contains separate credentials for each environment:
+
+| Variable | Purpose |
+|---|---|
+| `DEV_DJANGO_SECRET_KEY` | Django development secret key |
+| `DEV_POSTGRES_PASSWORD` | Development database password |
+| `PROD_DJANGO_SECRET_KEY` | Django production secret key |
+| `PROD_POSTGRES_PASSWORD` | Production database password |
+
+Keep `.SECRETS` private and preserve it between restarts. Replacing these values on an existing installation may require updating the corresponding credentials in the services using them.
 
 ### Running the application
 
 Build and start the development environment:
 
 ```bash
-sudo docker compose -f compose.yaml -f compose.dev.yaml up --build -d
+sudo docker compose \
+  -p basufka \
+  --env-file .env \
+  --env-file .SECRETS \
+  -f compose.yaml \
+  -f compose.dev.yaml \
+  up --build -d
 ```
 
 Run database migrations:
 
 ```bash
-sudo docker compose -f compose.yaml -f compose.dev.yaml exec web python manage.py migrate
+sudo docker compose \
+  -p basufka \
+  --env-file .env \
+  --env-file .SECRETS \
+  -f compose.yaml \
+  -f compose.dev.yaml \
+  exec web python manage.py migrate
 ```
 
 The development server should now be available at:
@@ -75,8 +134,30 @@ http://localhost:8000/
 ### Stopping the application
 
 ```bash
-sudo docker compose -f compose.yaml -f compose.dev.yaml down
+sudo docker compose \
+  -p basufka \
+  --env-file .env \
+  --env-file .SECRETS \
+  -f compose.yaml \
+  -f compose.dev.yaml \
+  down
 ```
+
+This stops and removes the development containers and network. The database volume is preserved.
+
+## Production Configuration
+
+The project includes a separate production Compose configuration using Gunicorn and production-specific Django settings.
+
+Production configuration uses:
+
+- `.env.prod` — non-sensitive production configuration
+- `.SECRETS` — production secrets (`PROD_DJANGO_SECRET_KEY` and `PROD_POSTGRES_PASSWORD`)
+- `compose.prod.yaml` — production service configuration
+
+Production uses a separate Compose project name (`basufka-prod`) to keep its containers and database volume isolated from the development environment.
+
+Production deployment instructions will be documented alongside the deployment infrastructure.
 
 ## Health Checks
 
@@ -94,12 +175,18 @@ The readiness endpoint returns:
 
 Docker Compose uses the liveness endpoint for the web container health check. This keeps application availability checks independent of database and cache availability.
 
-### Running tests
+## Running tests
 
 Run the Django test suite:
 
 ```bash
-sudo docker compose -f compose.yaml -f compose.dev.yaml exec web python manage.py test
+sudo docker compose \
+  -p basufka \
+  --env-file .env \
+  --env-file .SECRETS \
+  -f compose.yaml \
+  -f compose.dev.yaml \
+  exec web python manage.py test
 ```
 
 The test suite includes checks for:
@@ -121,11 +208,13 @@ The initial infrastructure is in place:
 - Docker-based development environment
 - Separate production configuration using Gunicorn
 - Environment-based configuration and secret management
+- Application liveness and readiness checks
 - Automated checks using GitHub Actions
 
-Application features are being developed incrementally.
+Application features and infrastructure are being developed incrementally.
 
 ## License
 
 This project is licensed under the BSD 3-Clause License.
+
 See the `LICENSE` file for the full license text.
